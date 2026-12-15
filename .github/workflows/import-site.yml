@@ -1,0 +1,26 @@
+name: Import Foamia site
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import site files
+        run: |
+          curl -fsSL https://foamia.pages.dev/site-manifest.txt -o /tmp/manifest.txt
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            mkdir -p "$(dirname "$f")"
+            curl -fsSL "https://foamia.web.app/$f" -o "$f" || echo "skip $f"
+          done < /tmp/manifest.txt
+          touch .nojekyll
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Import Foamia site"
+          git push
