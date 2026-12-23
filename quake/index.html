@@ -63,9 +63,41 @@ main{display:grid;grid-template-columns:400px 1fr;gap:16px;padding:8px 16px 24px
 .live i{width:8px;height:8px;border-radius:50%;background:#d93025;animation:pulse 1.2s infinite}
 .live.paused{background:var(--container);color:var(--variant)}
 .live.paused i{background:var(--variant);animation:none}
-.stage{background:#fff;border-radius:16px;margin:14px auto 0;max-width:560px;overflow:hidden;position:relative}
-#cv{width:100%;display:block;aspect-ratio:352/400}
-.stage .stamp{position:absolute;left:10px;bottom:10px;background:rgba(32,33,36,.78);color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-variant-numeric:tabular-nums}
+.stage{background:#fff;border:1px solid var(--soft);border-radius:20px;margin:14px auto 0;max-width:560px;overflow:hidden;position:relative;box-shadow:var(--shadow)}
+#cv{width:100%;display:block;aspect-ratio:352/400;transition:transform .25s ease;touch-action:none}
+.stage.zoomed{cursor:grab}
+.stage.zoomed:active{cursor:grabbing}
+.stage .zoomctl{position:absolute;left:10px;top:10px;display:flex;gap:2px;background:rgba(32,33,36,.82);border-radius:999px;padding:2px;backdrop-filter:blur(4px)}
+.stage .zoomctl button{width:32px;height:32px;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .15s}
+.stage .zoomctl button:hover{background:rgba(255,255,255,.18)}
+.stage .zoomctl svg{width:19px;height:19px;fill:currentColor}
+.stage .stamp{position:absolute;left:10px;bottom:10px;background:rgba(32,33,36,.82);color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-variant-numeric:tabular-nums;backdrop-filter:blur(4px)}
+.stage .delay{position:absolute;right:10px;bottom:10px;background:rgba(32,33,36,.82);color:#fff;border-radius:8px;padding:3px 10px;font-size:12px;font-variant-numeric:tabular-nums;backdrop-filter:blur(4px)}
+.stage .vstat{position:absolute;right:10px;top:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(32,33,36,.82);color:#fff;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:500;backdrop-filter:blur(4px);transition:background .25s}
+.stage .vstat i{width:8px;height:8px;border-radius:50%;background:#81c995;animation:pulse 1.6s ease-in-out infinite}
+.stage .vstat.warn i{background:#fdd663}
+.stage .vstat.off i{background:#f28b82;animation:none}
+.stage .skel2{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(110deg,#e8eaed 30%,#f8f9fa 50%,#e8eaed 70%);background-size:200% 100%;animation:shim 1.3s infinite;color:#5f6368;font-size:13px;font-weight:500;transition:opacity .4s}
+.stage .skel2.gone{opacity:0;pointer-events:none}
+.viewer:fullscreen{background:var(--card);overflow:auto;padding:24px}
+.viewer:fullscreen .stage,.viewer:fullscreen .controls,.viewer:fullscreen .legend{max-width:min(92vw,calc((100vh - 260px)*.88))}
+.seg{display:flex;gap:4px;max-width:560px;margin:12px auto 0;background:var(--container);border-radius:999px;padding:4px}
+.seg button{flex:1;border:0;background:none;border-radius:999px;padding:7px 2px;cursor:pointer;color:var(--variant);font-weight:500;font-size:13px;transition:background .2s,color .2s,box-shadow .2s;white-space:nowrap}
+.seg button:hover{background:var(--hover)}
+.seg button.on{background:var(--card);color:var(--on);box-shadow:var(--shadow)}
+.ticks{display:flex;justify-content:space-between;max-width:560px;margin:2px auto 0;color:var(--variant);font-size:11px;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--soft)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--primary);margin-top:-8px;box-shadow:var(--shadow);transition:transform .15s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--soft)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--primary);box-shadow:var(--shadow)}
+#lv{display:none;align-items:center;gap:8px;max-width:560px;margin:12px auto 0;background:var(--econt);color:var(--onecont);border-radius:14px;padding:10px 14px;font-weight:700;animation:fade .3s}
+#lv.on{display:flex}
+#lv svg{width:20px;height:20px;fill:currentColor;flex:none}
+.legendwrap{max-width:560px;margin:14px auto 0}
+.legendwrap .sub{display:block;margin-bottom:5px}
+.legendwrap .legend{margin:0;max-width:none}
 .controls{display:flex;align-items:center;gap:8px;max-width:560px;margin:12px auto 0;flex-wrap:wrap}
 .filled{background:var(--primary);color:#fff;border:0;border-radius:20px;padding:9px 20px;min-height:40px;cursor:pointer;font-weight:500;display:inline-flex;gap:8px;align-items:center;transition:box-shadow .15s,background .15s}
 [data-d] .filled{color:#062e6f}
@@ -76,7 +108,6 @@ main{display:grid;grid-template-columns:400px 1fr;gap:16px;padding:8px 16px 24px
 .outline{background:none;border:1px solid var(--outline);border-radius:20px;padding:8px 18px;min-height:40px;cursor:pointer;font-weight:500;color:var(--primary);transition:background .15s}
 .outline:hover{background:var(--hover)}
 input[type=range]{flex:1;min-width:120px;accent-color:var(--primary);height:40px}
-#lv{display:block;max-width:560px;margin:10px auto 0;color:var(--error);font-weight:700;min-height:22px}
 .legend{display:flex;gap:3px;max-width:560px;margin:10px auto 0}
 .legend span{flex:1;text-align:center;border-radius:6px;font-size:11px;font-weight:700;padding:2px 0}
 #map{height:320px;border-radius:16px;margin-top:16px;z-index:0}
@@ -182,16 +213,24 @@ footer{max-width:1440px;margin:auto;padding:0 16px 28px;color:var(--variant);fon
    <p class="sub">防災科研 強震モニタの揺れを、ほぼリアルタイムで表示します。色は参考情報です。</p>
    <div class="stage">
     <canvas id="cv" width="352" height="400" aria-label="強震モニタのリアルタイム震度画像"></canvas>
+    <span class="zoomctl"><button id="zin" aria-label="拡大"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></button><button id="zout" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M19 13H5v-2h14v2z"/></svg></button><button id="zreset" aria-label="表示をリセット"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button></span>
+    <span class="vstat" id="vstat"><i></i><span id="vstatTx">接続中…</span></span>
+    <div class="skel2" id="vskel">リアルタイム震度を取得中…</div>
     <span class="stamp" id="tm">取得中…</span>
+    <span class="delay" id="delay" hidden></span>
    </div>
-   <b id="lv" role="status"></b>
+   <div id="lv" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg><span>強い揺れを示す色が広がっています</span></div>
+   <div class="seg" role="group" aria-label="表示する時刻">
+    <button data-back="0" class="on">現在</button><button data-back="30">30秒前</button><button data-back="60">1分前</button><button data-back="180">3分前</button><button data-back="300">5分前</button>
+   </div>
    <div class="controls">
     <button class="filled" id="play"><svg viewBox="0 0 24 24" id="playIco"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg><span id="playTx">停止</span></button>
     <input type="range" id="back" min="0" max="300" step="1" value="0" aria-label="何秒前を表示するか">
     <span class="sub" id="backTx">現在</span>
     <button class="outline" id="now">現在に戻る</button>
    </div>
-   <div class="legend" id="leg2" aria-label="震度の色"></div>
+   <div class="ticks" aria-hidden="true"><span>現在</span><span>1分前</span><span>2分前</span><span>3分前</span><span>4分前</span><span>5分前</span></div>
+   <div class="legendwrap"><span class="sub">震度</span><div class="legend" id="leg2" aria-label="震度の色"></div></div>
    <p class="sub" style="max-width:560px;margin:10px auto 0">出典: 防災科学技術研究所 強震モニタ。スライダーで最大5分前まで戻せます。</p>
   </section>
   <section class="card" style="margin-top:16px">
@@ -298,7 +337,7 @@ function onMsg(m){
   if(pref!="全国")max=Math.max.apply(null,[-1].concat((m.points||[]).filter(function(p){return p.pref==pref}).map(function(p){return p.scale})));
   if(max>=+$("th").value&&!(sent[k]>=max)){sent[k]=max;notify("地震情報: "+((q.earthquake.hypocenter||{}).name||"震源調査中")+" 震度"+sc(max))}
  }
- if(m.code==556&&!m.test)notify(m.cancelled?"緊急地震速報は取り消されました":"緊急地震速報（警報）　強い揺れに警戒\n"+(((m.earthquake||{}).hypocenter||{}).name||"")+"\n"+(m.areas||[]).map(function(a){return a.name}).join("、"));
+ if(m.code==556&&!m.test){$("back").value=0;backLabel();if(!playing)$("play").click();document.body.dataset.v="live";document.querySelectorAll("#tabs button").forEach(function(x){x.classList.toggle("on",x.dataset.v=="live")});notify(m.cancelled?"緊急地震速報は取り消されました":"緊急地震速報（警報）　強い揺れに警戒\n"+(((m.earthquake||{}).hypocenter||{}).name||"")+"\n"+(m.areas||[]).map(function(a){return a.name}).join("、"));}
  if(m.code==552)notify(m.cancelled?"津波予報は解除されました":"津波予報　海岸から離れて高台へ\n"+(m.areas||[]).map(function(a){return a.name}).join("、"));
 }
 var histBusy=false;
@@ -320,41 +359,65 @@ function ws(){
 }
 hist();ws();
 /* リアルタイム震度ビューアー（強震モニタ） */
-var g=$("cv").getContext("2d"),base=new Image(),firstFrame=true;
+var g=$("cv").getContext("2d"),base=new Image(),firstFrame=true,clock=null,clockAt=0,fails=0;
 base.crossOrigin="anonymous";
+base.onerror=function(){setTimeout(function(){base.src="https://sonaberu-relay.stpr.workers.dev/base?r="+Date.now()},5000)};
 base.src="https://sonaberu-relay.stpr.workers.dev/base";
-function backLabel(){var v=+$("back").value;$("backTx").textContent=v==0?"現在":v+"秒前"}
+function backLabel(){var v=+$("back").value;$("backTx").textContent=v==0?"現在":v+"秒前";
+ document.querySelectorAll(".seg button").forEach(function(b){b.classList.toggle("on",+b.dataset.back==v)})}
+function vstat(cls,tx){$("vstat").className="vstat"+(cls?" "+cls:"");$("vstatTx").textContent=tx}
+function syncClock(){
+ return fetch("https://sonaberu-relay.stpr.workers.dev/time",{signal:AbortSignal.timeout(6000)})
+  .then(function(r){if(!r.ok)throw 0;return r.json()})
+  .then(function(j){clock=new Date(j.latest_time.replace(/\//g,"-").replace(" ","T")+"Z").getTime();clockAt=Date.now()});
+}
 function frame(){
  if(busy||document.hidden)return;busy=true;
  if(firstFrame)bar(true);
- var wd=setTimeout(function(){busy=false;bar(false)},8000);
- fetch("https://sonaberu-relay.stpr.workers.dev/time",{signal:AbortSignal.timeout(5000)})
-  .then(function(r){return r.json()})
-  .then(function(j){
-   var d=new Date(j.latest_time.replace(/\//g,"-").replace(" ","T")+"Z");
-   d=new Date(d-$("back").value*1000);
-   var t=d.toISOString().replace(/\D/g,"").slice(0,14);
-   var im=new Image();im.crossOrigin="anonymous";
-   im.onload=function(){
-    clearTimeout(wd);busy=false;bar(false);firstFrame=false;
-    var c=document.createElement("canvas");c.width=352;c.height=400;
-    var x=c.getContext("2d");x.drawImage(im,0,0);
-    var p=x.getImageData(0,0,352,400).data,n=0;
-    for(var i=0;i<p.length;i+=4){var px=(i/4)%352,py=i/1408|0;
-     if(px<300&&py<340&&p[i+3]&&p[i]>230&&p[i+1]<200&&p[i+2]<60)n++}
-    g.clearRect(0,0,352,400);
-    if(base.complete&&base.width)g.drawImage(base,0,0);
-    g.drawImage(im,0,0);
-    $("tm").textContent=d.toISOString().slice(11,19)+(+$("back").value?"（"+$("back").value+"秒前）":"");
-    $("lv").textContent=n>20?"強い揺れを示す色が広がっています":"";
-   };
-   im.onerror=function(){clearTimeout(wd);busy=false;bar(false);$("tm").textContent="画像を取得できません"};
-   im.src="https://sonaberu-relay.stpr.workers.dev/img?t="+t;
+ var wd=setTimeout(function(){busy=false;bar(false)},12000);
+ var ready=(clock&&Date.now()-clockAt<30000)?Promise.resolve():syncClock();
+ ready.then(function(){
+   var latest=clock+(Date.now()-clockAt);
+   var target=latest-$("back").value*1000;
+   var tries=0;
+   (function attempt(){
+    var d=new Date(target-tries*3000);
+    var t=d.toISOString().replace(/\D/g,"").slice(0,14);
+    var im=new Image();im.crossOrigin="anonymous";
+    im.onload=function(){
+     clearTimeout(wd);busy=false;bar(false);fails=0;
+     var c=document.createElement("canvas");c.width=352;c.height=400;
+     var x=c.getContext("2d");x.drawImage(im,0,0);
+     var p=x.getImageData(0,0,352,400).data,n=0;
+     for(var i=0;i<p.length;i+=4){var px=(i/4)%352,py=i/1408|0;
+      if(px<300&&py<340&&p[i+3]&&p[i]>230&&p[i+1]<200&&p[i+2]<60)n++}
+     g.clearRect(0,0,352,400);
+     if(base.complete&&base.width)g.drawImage(base,0,0);
+     g.drawImage(im,0,0);
+     if(firstFrame){firstFrame=false;$("vskel").classList.add("gone")}
+     var lag=Math.max(0,Math.round((latest-d.getTime())/1000));
+     $("tm").textContent=d.toISOString().slice(11,19)+(+$("back").value?"（"+$("back").value+"秒前）":"");
+     var dl=$("delay");dl.hidden=false;
+     dl.textContent=+$("back").value?("表示は"+lag+"秒前"):(lag<=3?"ほぼリアルタイム":("約"+lag+"秒遅れ"));
+     vstat(playing?"":"warn",playing?"受信中":"停止中");
+     $("lv").classList.toggle("on",n>20);
+    };
+    im.onerror=function(){
+     if(++tries<=2){attempt();return}
+     clearTimeout(wd);busy=false;bar(false);clock=null;
+     if(++fails>=3){vstat("off","接続できません");if(firstFrame)$("tm").textContent="画像を取得できません"}
+     else vstat("warn","再接続中…");
+    };
+    im.src="https://sonaberu-relay.stpr.workers.dev/img?t="+t;
+   })();
   })
-  .catch(function(){clearTimeout(wd);busy=false;bar(false);$("tm").textContent="強震モニタに接続できません"});
+  .catch(function(){clearTimeout(wd);busy=false;bar(false);clock=null;
+   if(++fails>=3){vstat("off","接続できません");if(firstFrame)$("tm").textContent="強震モニタに接続できません"}
+   else vstat("warn","再接続中…")});
 }
-setInterval(function(){if(playing)frame()},2000);frame();backLabel();
+setInterval(function(){if(playing)frame()},1000);frame();backLabel();
 $("back").oninput=function(){backLabel();frame()};
+document.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(){$("back").value=b.dataset.back;backLabel();frame()}});
 $("now").onclick=function(){$("back").value=0;backLabel();frame()};
 $("play").onclick=function(){
  playing=!playing;
@@ -362,8 +425,25 @@ $("play").onclick=function(){
  $("playIco").innerHTML=playing?'<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>':'<path d="M8 5v14l11-7z"/>';
  $("live").classList.toggle("paused",!playing);
  $("live").lastChild.textContent=playing?"LIVE":"停止中";
- if(playing)frame();
+ $("play").setAttribute("aria-pressed",playing?"true":"false");
+ if(playing)frame();else vstat("warn","停止中");
 };
+/* 拡大・縮小・移動（参考ビューアーのカメラ操作） */
+var zoom=1,panX=0,panY=0,drag=null;
+function applyZoom(){var cv=$("cv");cv.style.transform="translate("+panX+"px,"+panY+"px) scale("+zoom+")";
+ document.querySelector(".stage").classList.toggle("zoomed",zoom>1)}
+function setZoom(z){zoom=Math.min(4,Math.max(1,z));if(zoom==1){panX=panY=0}applyZoom()}
+$("zin").onclick=function(){setZoom(zoom*1.4)};
+$("zout").onclick=function(){setZoom(zoom/1.4)};
+$("zreset").onclick=function(){setZoom(1)};
+(function(){var st=document.querySelector(".stage");
+ st.addEventListener("wheel",function(e){if(!e.ctrlKey&&zoom==1)return;e.preventDefault();setZoom(zoom*(e.deltaY<0?1.15:1/1.15))},{passive:false});
+ st.addEventListener("dblclick",function(){setZoom(zoom>1?1:2)});
+ st.addEventListener("pointerdown",function(e){if(zoom<=1)return;drag={x:e.clientX-panX,y:e.clientY-panY};st.setPointerCapture(e.pointerId)});
+ st.addEventListener("pointermove",function(e){if(!drag)return;panX=e.clientX-drag.x;panY=e.clientY-drag.y;applyZoom()});
+ st.addEventListener("pointerup",function(){drag=null});
+ st.addEventListener("pointercancel",function(){drag=null});
+})();
 $("fs").onclick=function(){
  var v=$("viewer");
  if(document.fullscreenElement)document.exitFullscreen();
